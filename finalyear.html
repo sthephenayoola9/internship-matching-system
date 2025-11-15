@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LASU Intern Matching System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f9fafb;
+            color: #1f2937;
+        }
+
+        .header {
+            background: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo h1 {
+            font-size: 1.25rem;
+            color: #1f2937;
+        }
+
+        .logo p {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .notification-btn {
+            position: relative;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+        }
+
+        .notification-btn:hover {
+            background: #f3f4f6;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 0.25rem;
+            right: 0.25rem;
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: #2563eb;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .container {
+            display: flex;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: white;
+            min-height: calc(100vh - 72px);
+            box-shadow: 1px 0 3px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem 1rem;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            margin-bottom: 0.5rem;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-size: 0.95rem;
+            color: #374151;
+            transition: all 0.2s;
+        }
+
+        .menu-item:hover {
+            background: #f3f4f6;
+        }
+
+        .menu-item.active {
+            background: #2563eb;
+            color: white;
+        }
+
+        .menu-item svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid;
+        }
+
+        .stat-card.blue { border-color: #2563eb; }
+        .stat-card.green { border-color: #10b981; }
+        .stat-card.purple { border-color: #8b5cf6; }
+        .stat-card.orange { border-color: #f59e0b; }
+
+        .stat-card-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+        }
+
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-secondary {
+            background: white;
+            border: 1px solid #d1d5db;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background: #f9fafb;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-top: 1.5rem;
+        }
+
+        .table-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.5rem 0.75rem 0.5rem 2.5rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f9fafb;
+        }
+
+        th {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        td {
+            padding: 1rem;
+            border-top: 1px solid #e5e7eb;
+            font-size: 0.875rem;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-warning {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .card {
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .opportunity-card {
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            transition: box-shadow 0.2s;
+        }
+
+        .opportunity-card:hover {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .opportunity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .opportunity-title {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .opportunity-company {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .skill-tag {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e5e7eb;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .action-item {
+            padding: 1rem;
+            background: #f9fafb;
+            border-radius: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .action-item h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .action-item p {
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -250px;
+                transition: left 0.3s;
+                z-index: 50;
+            }
+
+            .sidebar.open {
+                left: 0;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .table-container {
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <h1>LASU Intern Matching System</h1>
+                <p>Department of Computer Science</p>
+            </div>
+            <div class="header-actions">
+                <button class="notification-btn">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                    <span class="notification-badge"></span>
+                </button>
+                <div class="user-avatar">AS</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <aside class="sidebar" id="sidebar">
+            <button class="menu-item active" onclick="showSection('dashboard')">
+                <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>Dashboard</span>
+            </button>
+            <button class="menu-item" onclick="showSection('students')">
+                <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <span>Students</span>
+            </button>
+            <button class="menu-item" onclick="showSection('opportunities')">
+                <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                </svg>
+                <span>Opportunities</span>
+            </button>
+            <button class="menu-item" onclick="showSection('organizations')">
+                <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                <span>Organizations</span>
+            </button>
+            <button class="menu-item" onclick="showSection('monitoring')">
+                <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="8.5" cy="7" r="4"></circle>
+                    <polyline points="17 11 19 13 23 9"></polyline>
+                </svg>
+                <span>Monitoring</span>
+            </button>
+            <button class="menu-item" onclick="showSection('reports')">
+                <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                <span>Reports</span>
+            </button>
+        </aside>
+
+        <main class="main-content">
+            <div id="dashboard" class="section active">
+                <h2 style="margin-bottom: 1.5rem; font-size: 1.5rem;">Dashboard Overview</h2>
+                
+                <div class="stats-grid">
+                    <div class="stat-card blue">
+                        <div class="stat-card-content">
+                            <div>
+                                <div class="stat-label">Total Students</div>
+                                <div class="stat-value" id="totalStudents">248</div>
+                            </div>
+                            <svg class="stat-icon" fill="none" stroke="#2563eb" stroke-width="2">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-card-content">
+                            <div>
+                                <div class="stat-label">Organizations</div>
+                                <div class="stat-value" id="totalOrganizations">42</div>
+                            </div>
+                            <svg class="stat-icon" fill="none" stroke="#10b981" stroke-width="2">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div class="stat-card-content">
+                            <div>
+                                <div class="stat-label">Opportunities</div>
+                                <div class="stat-value" id="totalOpportunities">68</div>
+                            </div>
+                            <svg class="stat-icon" fill="none" stroke="#8b5cf6" stroke-width="2">
+                                <rect x="2" y="7" width="20" height="14" rx="2"></rect>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-card-content">
+                            <div>
+                                <div class="stat-label">Matched</div>
+                                <div class="stat-value" id="totalMatched">186</div>
+                            </div>
+                            <svg class="stat-icon" fill="none" stroke="#f59e0b" stroke-width="2">
+                                <polyline points="17 11 19 13 23 9"></polyline>
+                                <circle cx="8.5" cy="7" r="4"></circle>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3 class="card-title">Recent Matches</h3>
+                        <div id="recentMatches">
+                            <div class="action-item">
+                                <h4>Student matched with TechCorp Nigeria</h4>
+                                <p>2 hours ago</p>
+                            </div>
+                            <div class="action-item">
+                                <h4>Student matched with DataSystems Ltd</h4>
+                                <p>5 hours ago</p>
+                            </div>
+                            <div class="action-item">
+                                <h4>Student matched with CyberSafe Solutions</h4>
+                                <p>1 day ago</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 class="card-title">Pending Actions</h3>
+                        <div id="pendingActions">
+                            <div class="action-item">
+                                <h4>12 Students Awaiting Placement</h4>
+                                <p>Requires matching</p>
+                            </div>
+                            <div class="action-item">
+                                <h4>5 New Organization Requests</h4>
+                                <p>Awaiting approval</p>
+                            </div>
+                            <div class="action-item">
+                                <h4>8 Reports Submitted</h4>
+                                <p>Need evaluation</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="students" class="section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2 style="font-size: 1.5rem;">Student Management</h2>
+                    <button class="btn btn-primary" onclick="alert('Add Student Modal')">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Register Student
+                    </button>
+                </div>
+
+                <div class="table-container">
+                    <div class="table-header">
+                        <div class="search-box">
+                            <svg class="search-icon" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                            </svg>
+                            <input type="text" placeholder="Search students..." id="studentSearch">
+                        </div>
+                        <button class="btn btn-secondary">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                            </svg>
+                            Filter
+                        </button>
+                    </div>
+                    <div id="studentsTableContainer">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Student Name</th>
+                                    <th>Matric No.</th>
+                                    <th>Skills</th>
+                                    <th>GPA</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="opportunities" class="section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2 style="font-size: 1.5rem;">Internship Opportunities</h2>
+                    <button class="btn btn-primary" onclick="alert('Add Opportunity Modal')">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Post Opportunity
+                    </button>
+                </div>
+                <div id="opportunitiesGrid" class="grid-3"></div>
+            </div>
+
+            <div id="organizations" class="section">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2 style="font-size: 1.5rem;">Organizations</h2>
+                    <button class="btn btn-primary" onclick="alert('Add Organization Modal')">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        Register Organization
+                    </button>
+                </div>
+                <div id="organizationsGrid" class="grid-3"></div>
+            </div>
+
+            <div id="monitoring" class="section">
+                <h2 style="margin-bottom: 1.5rem; font-size: 1.5rem;">Supervisor Monitoring</h2>
+                <div id="monitoringContent" class="card">
+                    <h3 class="card-title">Student Progress Tracking</h3>
+                    <p>Monitor student internship progress and logbook submissions.</p>
+                </div>
+            </div>
+
+            <div id="reports" class="section">
+                <h2 style="margin-bottom: 1.5rem; font-size: 1.5rem;">Reports & Submissions</h2>
+                <div id="reportsContent" class="card">
+                    <h3 class="card-title">Report Management</h3>
+                    <p>Review and approve student internship reports.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000/api';
+        
+        const API_ENDPOINTS = {
+            students: API_BASE_URL + '/students',
+            organizations: API_BASE_URL + '/organizations',
+            opportunities: API_BASE_URL + '/opportunities',
+            matches: API_BASE_URL + '/matches',
+            reports: API_BASE_URL + '/reports',
+            dashboard: API_BASE_URL + '/dashboard/stats',
+        };
+
+        async function apiRequest(url, options) {
+            options = options || {};
+            try {
+                const headers = {
+                    'Content-Type': 'application/json'
+                };
+                
+                const token = localStorage.getItem('token');
+                if (token) {
+                    headers['Authorization'] = 'Bearer ' + token;
+                }
+
+                const response = await fetch(url, {
+                    method: options.method || 'GET',
+                    headers: headers,
+                    body: options.body ? JSON.stringify(options.body) : undefined
+                });
+
+                if (!response.ok) {
+                    throw new Error('HTTP error! status: ' + response.status);
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                return null;
+            }
+        }
+
+        async function loadDashboardStats() {
+            const stats = await apiRequest(API_ENDPOINTS.dashboard);
+            if (stats) {
+                document.getElementById('totalStudents').textContent = stats.totalStudents || 0;
+                document.getElementById('totalOrganizations').textContent = stats.totalOrganizations || 0;
+                document.getElementById('totalOpportunities').textContent = stats.totalOpportunities || 0;
+                document.getElementById('totalMatched').textContent = stats.totalMatched || 0;
+            }
+        }
+
+        async function loadStudents() {
+            const students = await apiRequest(API_ENDPOINTS.students);
+            const mockStudents = [
+                { id: 1, name: 'Oyesanya Ayoola Stephen', matric: '220591266', skills: ['React', 'Python', 'SQL'], gpa: 3.8, status: 'Matched' },
+                { id: 2, name: 'Adebayo Chioma Grace', matric: '220591267', skills: ['Java', 'Spring Boot'], gpa: 3.6, status: 'Pending' },
+                { id: 3, name: 'Okafor Emmanuel Chukwu', matric: '220591268', skills: ['JavaScript', 'Node.js'], gpa: 3.9, status: 'Matched' },
+            ];
+            displayStudents(students || mockStudents);
+        }
+
+        function displayStudents(students) {
+            const tbody = document.getElementById('studentsTableBody');
+            tbody.innerHTML = students.map(student => {
+                const statusClass = student.status === 'Matched' ? 'badge-success' : 'badge-warning';
+                const skillsHtml = student.skills.slice(0, 2).map(s => 
+                    '<span class="skill-tag">' + s + '</span>'
+                ).join('');
+                
+                return '<tr>' +
+                    '<td>' + student.name + '</td>' +
+                    '<td>' + student.matric + '</td>' +
+                    '<td>' + skillsHtml + '</td>' +
+                    '<td>' + student.gpa + '</td>' +
+                    '<td><span class="badge ' + statusClass + '">' + student.status + '</span></td>' +
+                    '<td><button class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">View</button></td>' +
+                '</tr>';
+            }).join('');
+        }
+
+        async function loadOpportunities() {
+            const opportunities = await apiRequest(API_ENDPOINTS.opportunities);
+            const mockOpportunities = [
+                { id: 1, company: 'TechCorp Nigeria', position: 'Software Developer Intern', location: 'Lagos', skills: ['JavaScript', 'React', 'Node.js'], status: 'Open' },
+                { id: 2, company: 'DataSystems Ltd', position: 'Data Analyst Intern', location: 'Ikeja', skills: ['Python', 'SQL', 'Excel'], status: 'Open' },
+                { id: 3, company: 'CyberSafe Solutions', position: 'Cybersecurity Intern', location: 'Victoria Island', skills: ['Network Security'], status: 'Open' },
+            ];
+            displayOpportunities(opportunities || mockOpportunities);
+        }
+
+        function displayOpportunities(opportunities) {
+            const grid = document.getElementById('opportunitiesGrid');
+            grid.innerHTML = opportunities.map(opp => {
+                const skillsHtml = opp.skills.map(s => 
+                    '<span class="skill-tag">' + s + '</span>'
+                ).join('');
+                
+                return '<div class="opportunity-card">' +
+                    '<div class="opportunity-header">' +
+                        '<div>' +
+                            '<div class="opportunity-title">' + opp.position + '</div>' +
+                            '<div class="opportunity-company">' + opp.company + '</div>' +
+                        '</div>' +
+                        '<span class="badge badge-success">' + opp.status + '</span>' +
+                    '</div>' +
+                    '<p style="color: #6b7280; font-size: 0.875rem; margin-bottom: 1rem;">' + opp.location + '</p>' +
+                    '<div class="skill-tags">' + skillsHtml + '</div>' +
+                    '<div style="display: flex; gap: 0.5rem;">' +
+                        '<button class="btn btn-primary" style="flex: 1; font-size: 0.8rem;">View Details</button>' +
+                        '<button class="btn btn-secondary" style="font-size: 0.8rem;">Match</button>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        async function loadOrganizations() {
+            const organizations = await apiRequest(API_ENDPOINTS.organizations);
+            const mockOrgs = [
+                { id: 1, name: 'TechCorp Nigeria', industry: 'Technology', activePositions: 3, studentsPlaced: 12 },
+                { id: 2, name: 'DataSystems Ltd', industry: 'IT Services', activePositions: 2, studentsPlaced: 8 },
+                { id: 3, name: 'CyberSafe Solutions', industry: 'Cybersecurity', activePositions: 1, studentsPlaced: 5 },
+                { id: 4, name: 'FinTech Hub', industry: 'Finance', activePositions: 2, studentsPlaced: 10 },
+            ];
+            displayOrganizations(organizations || mockOrgs);
+        }
+
+        function displayOrganizations(organizations) {
+            const grid = document.getElementById('organizationsGrid');
+            grid.innerHTML = organizations.map(org => 
+                '<div class="opportunity-card">' +
+                    '<div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">' +
+                        '<div style="width: 48px; height: 48px; background: #dbeafe; border-radius: 50%; display: flex; align-items: center; justify-content: center;">' +
+                            '<svg width="24" height="24" fill="none" stroke="#2563eb" stroke-width="2">' +
+                                '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>' +
+                            '</svg>' +
+                        '</div>' +
+                        '<div>' +
+                            '<h3 style="font-weight: 600; margin-bottom: 0.25rem;">' + org.name + '</h3>' +
+                            '<p style="font-size: 0.875rem; color: #6b7280;">' + org.industry + '</p>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div style="margin-bottom: 1rem; font-size: 0.875rem; color: #6b7280;">' +
+                        '<p>Active Positions: ' + org.activePositions + '</p>' +
+                        '<p>Students Placed: ' + org.studentsPlaced + '</p>' +
+                    '</div>' +
+                    '<button class="btn btn-secondary" style="width: 100%; font-size: 0.875rem;">View Profile</button>' +
+                '</div>'
+            ).join('');
+        }
+
+        function showSection(sectionId) {
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => section.classList.remove('active'));
+            
+            const menuItems = document.querySelectorAll('.menu-item');
+            menuItems.forEach(item => item.classList.remove('active'));
+            
+            document.getElementById(sectionId).classList.add('active');
+            event.target.closest('.menu-item').classList.add('active');
+            
+            if (sectionId === 'students') {
+                loadStudents();
+            } else if (sectionId === 'opportunities') {
+                loadOpportunities();
+            } else if (sectionId === 'organizations') {
+                loadOrganizations();
+            } else if (sectionId === 'dashboard') {
+                loadDashboardStats();
+            }
+        }
+
+        window.onload = function() {
+            loadDashboardStats();
+            loadStudents();
+        };
+    </script>
+</body>
+</html>
